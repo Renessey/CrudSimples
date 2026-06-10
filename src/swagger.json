@@ -1,0 +1,140 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Trabalhop2 API",
+    "version": "1.0.0",
+    "description": "API de veículos e roupas com autenticação JWT e administração de usuários."
+  },
+  "servers": [
+    { "url": "/api" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string" },
+          "password": { "type": "string" }
+        },
+        "required": ["email", "password"]
+      },
+      "Car": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "brand": { "type": "string" },
+          "year": { "type": "integer" },
+          "price": { "type": "number" },
+          "description": { "type": "string" }
+        },
+        "required": ["name", "brand", "year", "price"]
+      }
+    }
+  },
+  "paths": {
+    "/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Registrar usuário",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Usuário cadastrado." } }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login de usuário",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Token JWT gerado." } }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Dados do usuário autenticado",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Dados do usuário autenticado." } }
+      }
+    },
+    "/carros": {
+      "get": {
+        "tags": ["Carros"],
+        "summary": "Listar carros",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Lista de carros." } }
+      },
+      "post": {
+        "tags": ["Carros"],
+        "summary": "Criar carro",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Car" }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Carro criado." } }
+      }
+    },
+    "/carros/{id}": {
+      "get": {
+        "tags": ["Carros"],
+        "summary": "Buscar carro por ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Carro encontrado." } }
+      },
+      "put": {
+        "tags": ["Carros"],
+        "summary": "Atualizar carro",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Car" }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Carro atualizado." } }
+      },
+      "delete": {
+        "tags": ["Carros"],
+        "summary": "Remover carro",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "Carro removido." } }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Listar usuários (admin)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Lista de usuários." } }
+      }
+    }
+  }
+}
